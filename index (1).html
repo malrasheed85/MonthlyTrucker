@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مصاريف محمد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1013;
+  --surface:#171A20;
+  --surface2:#1E222A;
+  --surface3:#262B34;
+  --border:#2A2F38;
+  --text:#EDEDEC;
+  --text-dim:#8B8F99;
+  --text-faint:#5B6069;
+  --gold:#D9A24B;
+  --gold-dim:#8A6B34;
+  --blue:#4C8BF5;
+  --green:#3FA66E;
+  --orange:#E8A23D;
+  --orange-dark:#D9722C;
+  --red:#E5484D;
+  --weekend:#8B7FD1;
+  --radius:14px;
+  --radius-sm:9px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;}
+body{padding-bottom:40px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.app{max-width:520px;margin:0 auto;padding:16px 14px 0;}
+
+/* ---------- Header ---------- */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.header h1{font-size:17px;font-weight:700;margin:0;color:var(--text);}
+.countdown{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:8px 14px;}
+.countdown-top{display:flex;align-items:center;gap:6px;}
+.countdown .num{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--gold);font-size:14px;}
+.countdown .lbl{font-size:11px;color:var(--text-dim);}
+.countdown-date{font-size:9px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;}
+
+/* ---------- Metrics ---------- */
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;text-align:center;}
+.metric .val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;}
+.metric .lbl{font-size:11px;color:var(--text-dim);margin-top:4px;}
+.metric.limit .val{color:var(--text);}
+.metric.spent .val{}
+.metric.saving .val{color:var(--blue);}
+
+/* ---------- Chart ---------- */
+.section-title{font-size:13px;color:var(--text-dim);margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 10px 8px;position:relative;overflow:hidden;}
+.chart-scroll{overflow-x:auto;direction:rtl;scroll-behavior:smooth;}
+.chart-scroll::-webkit-scrollbar{height:0;}
+.chart-inner{position:relative;height:200px;display:flex;flex-direction:row;padding-top:6px;}
+.limit-line{position:absolute;right:0;left:0;border-top:1px dashed var(--text-faint);z-index:1;}
+.limit-line span{position:absolute;left:4px;top:-9px;font-size:9px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;background:var(--surface);padding:0 3px;}
+.day-col{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;padding:0 4px;cursor:pointer;}
+.bars-row{display:flex;align-items:flex-end;gap:3px;height:170px;position:relative;z-index:2;}
+.bar{width:15px;border-radius:4px 4px 0 0;position:relative;display:flex;align-items:flex-start;justify-content:center;min-height:3px;transition:height .2s;}
+.bar .bar-num{position:absolute;top:2px;font-size:8px;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace;transform:rotate(0deg);white-space:nowrap;}
+.day-col .day-lbl{margin-top:6px;font-size:10px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+.day-col .day-num{font-size:9px;color:var(--text-faint);}
+.day-col.weekend .day-lbl{color:var(--weekend);}
+.day-col.today .day-lbl{color:var(--gold);font-weight:700;}
+
+/* ---------- Entry form ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cat-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 4px;text-align:center;color:var(--text);cursor:pointer;font-family:'Tajawal',sans-serif;font-size:12px;transition:.15s;}
+.cat-btn .ic{font-size:20px;display:block;margin-bottom:4px;}
+.cat-btn:active,.cat-btn.active{background:var(--surface3);border-color:var(--gold-dim);}
+
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50;}
+.sheet-backdrop.open{display:flex;}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:18px 16px 24px;max-height:82vh;overflow-y:auto;}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:3px;margin:0 auto 14px;}
+.sheet h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:6px;}
+.sub-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:8px 16px;font-size:13px;color:var(--text);cursor:pointer;}
+.chip.active{background:var(--gold-dim);border-color:var(--gold);color:#fff;}
+.amount-row{display:flex;gap:8px;align-items:center;margin-top:6px;}
+.amount-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;font-size:20px;color:var(--text);font-family:'JetBrains Mono',monospace;text-align:center;}
+.amount-row input:focus{outline:none;border-color:var(--gold);}
+.zero-hint{font-size:11px;color:var(--text-faint);margin-top:6px;text-align:center;}
+.note-row{margin-top:10px;}
+.note-row input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:13px;color:var(--text);font-family:'Tajawal',sans-serif;}
+.note-row input::placeholder{color:var(--text-faint);}
+.note-row input:focus{outline:none;border-color:var(--gold-dim);}
+.btn{background:var(--gold);color:#1A1200;border:none;border-radius:var(--radius-sm);padding:14px;font-size:15px;font-weight:700;width:100%;margin-top:14px;cursor:pointer;font-family:'Tajawal',sans-serif;}
+.btn:active{opacity:.85;}
+.btn-secondary{background:var(--surface2);color:var(--text-dim);}
+
+/* ---------- Log ---------- */
+.cycle{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.cycle-head{display:flex;justify-content:space-between;align-items:center;padding:14px;cursor:pointer;}
+.cycle-head .name{font-size:13px;font-weight:700;}
+.cycle-head .stats{font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+.cycle-head .chev{color:var(--text-faint);transition:.2s;}
+.cycle.open .chev{transform:rotate(180deg);}
+.cycle-body{display:none;border-top:1px solid var(--border);}
+.cycle.open .cycle-body{display:block;}
+.day-row{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.day-row:last-child{border-bottom:none;}
+.day-row .d-lbl{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+.day-row .d-lbl.weekend{color:var(--weekend);}
+.day-row .d-amt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.day-entries{padding:0 14px 12px;display:none;}
+.day-row.expanded + .day-entries{display:block;}
+.entry-line{display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);padding:5px 0 5px 20px;border-bottom:1px dashed var(--border);}
+.entry-line:last-child{border-bottom:none;}
+.empty-note{font-size:11px;color:var(--text-faint);text-align:center;padding:14px;}
+
+/* modal for chart bar tap */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px;padding:18px;width:100%;max-width:340px;}
+.modal h4{margin:0 0 4px;font-size:14px;}
+.modal .sub{font-size:11px;color:var(--text-dim);margin-bottom:12px;}
+.modal .close-x{text-align:center;margin-top:10px;color:var(--text-dim);font-size:13px;cursor:pointer;}
+
+.fab-add{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1A1200;border:none;border-radius:26px;padding:14px 26px;font-size:15px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:40;cursor:pointer;font-family:'Tajawal',sans-serif;display:flex;align-items:center;gap:6px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>💰 مصاريف محمد</h1>
+    <div class="countdown">
+      <div class="countdown-top">
+        <span class="num" id="countdownNum">--</span>
+        <span class="lbl">يوم للراتب</span>
+      </div>
+      <div class="countdown-date" id="countdownDate"></div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric limit"><div class="val mono" id="mLimit">150</div><div class="lbl">الحد اليومي</div></div>
+    <div class="metric spent"><div class="val mono" id="mSpent">0</div><div class="lbl">المصروف اليوم</div></div>
+    <div class="metric saving"><div class="val mono" id="mSaving">0</div><div class="lbl">التوفير الشهري</div></div>
+  </div>
+
+  <div class="section-title"><span>إضافة مصروف</span></div>
+  <div class="cat-grid" id="catGrid"></div>
+
+  <div class="section-title"><span>آخر ٧ أيام</span><span style="font-size:10px">اسحب لليمين/الشمال</span></div>
+  <div class="chart-card">
+    <div class="chart-scroll" id="chartScroll">
+      <div class="chart-inner" id="chartInner"></div>
+    </div>
+  </div>
+
+  <div class="section-title"><span>السجل</span></div>
+  <div id="logContainer"></div>
+
+</div>
+
+<button class="fab-add" id="fabAdd">+ إضافة سريعة</button>
+
+<!-- Add entry sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="sheetTitle">اختر الفئة</h3>
+    <div id="sheetCatGrid" class="cat-grid" style="margin-bottom:6px;"></div>
+    <div id="subStep" style="display:none;">
+      <div class="sub-chips" id="subChips"></div>
+    </div>
+    <div id="amountStep" style="display:none;">
+      <div class="amount-row">
+        <input type="number" inputmode="decimal" id="amountInput" placeholder="0" step="0.5">
+        <span style="color:var(--text-dim);font-size:13px;">ريال</span>
+      </div>
+      <div class="zero-hint">يمكن تسجيل ٠ للأشياء المجانية أو النقاط</div>
+      <div class="note-row">
+        <input type="text" id="noteInput" placeholder="✎ ملاحظة (اختياري) — مثلاً وش اشتريت">
+      </div>
+      <button class="btn" id="saveEntryBtn">حفظ</button>
+    </div>
+    <button class="btn btn-secondary" id="closeSheetBtn">إلغاء</button>
+  </div>
+</div>
+
+<!-- Day/bar detail modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h4 id="modalDate"></h4>
+    <div class="sub" id="modalSub"></div>
+    <div id="modalEntries"></div>
+    <div class="close-x" id="modalClose">إغلاق</div>
+  </div>
+</div>
+
+<script>
+/* ======================= CONFIG ======================= */
+const CATEGORIES = [
+  { id:'sadaqa', name:'صدقة', icon:'🤲', subs:[] },
+  { id:'food', name:'طعام', icon:'🥗', subs:['فطور','غداء','عشاء','قطة'] },
+  { id:'coffee', name:'قهوة وشاي', icon:'☕', subs:['قهوة','شاي'] },
+  { id:'car', name:'سيارة', icon:'🚗', subs:['بنزين','غسيل','زيت','صيانة'] },
+  { id:'laundry', name:'مغسلة', icon:'👕', subs:[] },
+  { id:'cleaning', name:'تنظيف الشقة', icon:'🧹', subs:[] },
+  { id:'pharmacy', name:'صيدلية', icon:'💊', subs:[] },
+  { id:'supermarket', name:'سوبر ماركت', icon:'🛒', subs:[] },
+  { id:'bills', name:'ثوابت', icon:'📱', subs:['جوال','نت','يوتيوب'] },
+  { id:'acquisitions', name:'مقتنيات', icon:'📦', subs:[] },
+  { id:'social', name:'اجتماعي', icon:'🤝', subs:['أب','أم','أخواني','M'] },
+  { id:'other', name:'أخرى', icon:'💫', subs:[] },
+];
+const DAILY_LIMIT = 150;
+const SALARY_DAY = 27;
+const START_DATE = '2026-07-27';
+const STORAGE_KEY = 'trucker_v2_data';
+
+/* ======================= STATE / STORAGE ======================= */
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { entries: [] };
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+/* ======================= DATE HELPERS ======================= */
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmt(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function parse(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function todayStr(){ return fmt(new Date()); }
+const WEEKDAY_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function isWeekend(d){ const wd = d.getDay(); return wd===5 || wd===6; } // Fri=5, Sat=6
+
+function dayLabel(d){
+  return `${WEEKDAY_AR[d.getDay()].slice(0,3)} ${d.getDate()}/${d.getMonth()+1}`;
+}
+
+/* ======================= CYCLE HELPERS ======================= */
+function cycleStartFor(d){
+  const day = d.getDate();
+  if(day >= SALARY_DAY){
+    return new Date(d.getFullYear(), d.getMonth(), SALARY_DAY);
+  }else{
+    return new Date(d.getFullYear(), d.getMonth()-1, SALARY_DAY);
+  }
+}
+function cycleEndFor(cycleStart){
+  const nextStart = new Date(cycleStart.getFullYear(), cycleStart.getMonth()+1, SALARY_DAY);
+  return addDays(nextStart, -1);
+}
+function listCycles(){
+  const start = parse(START_DATE);
+  const firstCycleStart = cycleStartFor(start).getTime() < start.getTime() ? cycleStartFor(start) : start;
+  // Since START_DATE's day === SALARY_DAY, firstCycleStart == start
+  const today = new Date(); today.setHours(0,0,0,0);
+  const currentCycleStart = cycleStartFor(today);
+  const cycles = [];
+  let cs = new Date(firstCycleStart);
+  while(cs.getTime() <= currentCycleStart.getTime()){
+    cycles.push(new Date(cs));
+    cs = new Date(cs.getFullYear(), cs.getMonth()+1, SALARY_DAY);
+  }
+  return cycles.reverse(); // newest first
+}
+
+/* ======================= ENTRY / SPEND HELPERS ======================= */
+function entriesForDate(dateStr){
+  return state.entries.filter(e => e.date === dateStr);
+}
+function spentForDate(dateStr){
+  return entriesForDate(dateStr).reduce((s,e)=>s+Number(e.amount),0);
+}
+function colorForSpent(spent){
+  if(spent <= 80) return 'var(--green)';
+  if(spent <= 120) return 'var(--orange)';
+  if(spent <= 150) return 'var(--orange-dark)';
+  return 'var(--red)';
+}
+function savingForDate(dateStr){
+  // signed value: can be negative on days that went over the limit
+  const spent = spentForDate(dateStr);
+  return DAILY_LIMIT - spent;
+}
+function cycleSavingSoFar(cycleStart){
+  // cumulative running total for the cycle so far — rises and falls day to day,
+  // can go negative overall if overspending outweighs saved days
+  const end = cycleEndFor(cycleStart);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const lastDay = end.getTime() < today.getTime() ? end : today;
+  let total = 0;
+  let d = new Date(cycleStart);
+  while(d.getTime() <= lastDay.getTime()){
+    total += savingForDate(fmt(d));
+    d = addDays(d,1);
+  }
+  return total;
+}
+function cycleSpentTotal(cycleStart){
+  const end = cycleEndFor(cycleStart);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const lastDay = end.getTime() < today.getTime() ? end : today;
+  let total = 0;
+  let d = new Date(cycleStart);
+  while(d.getTime() <= lastDay.getTime()){
+    total += spentForDate(fmt(d));
+    d = addDays(d,1);
+  }
+  return total;
+}
+
+/* ======================= COUNTDOWN ======================= */
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function updateCountdown(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const cs = cycleStartFor(today);
+  const nextSalary = new Date(cs.getFullYear(), cs.getMonth()+1, SALARY_DAY);
+  const diff = Math.round((nextSalary - today) / 86400000);
+  document.getElementById('countdownNum').textContent = diff;
+  document.getElementById('countdownDate').textContent = `${today.getDate()} ${MONTHS_AR[today.getMonth()]} ${today.getFullYear()}`;
+}
+
+/* ======================= METRICS ======================= */
+function updateMetrics(){
+  const t = todayStr();
+  document.getElementById('mLimit').textContent = DAILY_LIMIT;
+  const spentToday = spentForDate(t);
+  const spentEl = document.getElementById('mSpent');
+  spentEl.textContent = spentToday;
+  spentEl.style.color = 'var(--red)';
+  const cs = cycleStartFor(new Date());
+  const savingTotal = cycleSavingSoFar(cs);
+  const savingEl = document.getElementById('mSaving');
+  savingEl.textContent = savingTotal;
+  savingEl.style.color = savingTotal < 0 ? 'var(--red)' : 'var(--green)';
+}
+
+/* ======================= CHART ======================= */
+const CHART_MAX = 200; // fixed scale, dashed line drawn at 150
+const CHART_H = 170; // px matching .bars-row height
+
+function renderChart(){
+  const inner = document.getElementById('chartInner');
+  inner.innerHTML = '';
+
+  // dashed limit line
+  const limitTop = 6 + (CHART_H * (1 - DAILY_LIMIT/CHART_MAX));
+  const line = document.createElement('div');
+  line.className = 'limit-line';
+  line.style.top = limitTop + 'px';
+  line.innerHTML = '<span>150</span>';
+  inner.appendChild(line);
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const startDate = parse(START_DATE);
+  const totalDays = Math.round((today-startDate)/86400000) + 1;
+  const days = [];
+  for(let i=0;i<totalDays;i++){ days.push(addDays(startDate,i)); }
+  days.reverse(); // newest first, for RTL layout
+
+  days.forEach(d=>{
+    const ds = fmt(d);
+    const spent = spentForDate(ds);
+    const saving = savingForDate(ds);
+    const col = document.createElement('div');
+    col.className = 'day-col' + (isWeekend(d)?' weekend':'') + (ds===todayStr()?' today':'');
+    col.dataset.date = ds;
+
+    const barsRow = document.createElement('div');
+    barsRow.className = 'bars-row';
+
+    const spentH = Math.max(3, Math.min(CHART_H, (spent/CHART_MAX)*CHART_H));
+    const savingH = Math.max(3, Math.min(CHART_H, (Math.max(0,saving)/CHART_MAX)*CHART_H));
+
+    const barSpent = document.createElement('div');
+    barSpent.className = 'bar';
+    barSpent.style.height = spentH+'px';
+    barSpent.style.background = colorForSpent(spent);
+    barSpent.innerHTML = `<span class="bar-num">${spent||0}</span>`;
+
+    const barSaving = document.createElement('div');
+    barSaving.className = 'bar';
+    barSaving.style.height = savingH+'px';
+    barSaving.style.background = 'var(--blue)';
+    barSaving.innerHTML = `<span class="bar-num" style="${saving<0?'color:var(--red)':''}">${saving}</span>`;
+
+    barsRow.appendChild(barSpent);
+    barsRow.appendChild(barSaving);
+    col.appendChild(barsRow);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'day-lbl';
+    lbl.textContent = dayLabel(d);
+    col.appendChild(lbl);
+
+    col.addEventListener('click', ()=> openDayModal(ds));
+    inner.appendChild(col);
+  });
+
+  // default scroll position: show most recent 7 days (rightmost in RTL = start, scrollLeft 0)
+  document.getElementById('chartScroll').scrollLeft = 0;
+}
+
+/* ======================= DAY MODAL ======================= */
+function openDayModal(dateStr){
+  const d = parse(dateStr);
+  const entries = entriesForDate(dateStr);
+  const spent = spentForDate(dateStr);
+  const saving = savingForDate(dateStr);
+  document.getElementById('modalDate').textContent = `${WEEKDAY_AR[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  document.getElementById('modalSub').textContent = `صرف: ${spent} ريال  •  توفير: ${saving} ريال`;
+  const wrap = document.getElementById('modalEntries');
+  wrap.innerHTML = '';
+  if(entries.length===0){
+    wrap.innerHTML = '<div class="empty-note">لا توجد مصاريف مسجلة</div>';
+  }else{
+    entries.forEach(e=>{
+      const cat = CATEGORIES.find(c=>c.id===e.catId);
+      const line = document.createElement('div');
+      line.className = 'entry-line';
+      const label = cat ? `${cat.icon} ${cat.name}${e.sub?' - '+e.sub:''}${e.note?' <span style="color:var(--text-faint)">('+e.note+')</span>':''}` : e.catId;
+      line.innerHTML = `<span>${label}</span><span class="mono">${e.amount}</span>`;
+      wrap.appendChild(line);
+    });
+  }
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+document.getElementById('modalClose').onclick = ()=> document.getElementById('modalBackdrop').classList.remove('open');
+document.getElementById('modalBackdrop').addEventListener('click', e=>{
+  if(e.target.id==='modalBackdrop') e.target.classList.remove('open');
+});
+
+/* ======================= CATEGORY GRID (inline) ======================= */
+function renderCatGrid(){
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  CATEGORIES.forEach(c=>{
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `<span class="ic">${c.icon}</span>${c.name}`;
+    btn.onclick = ()=> openAddSheet(c.id);
+    grid.appendChild(btn);
+  });
+}
+
+/* ======================= ADD ENTRY SHEET ======================= */
+let sheetState = { catId:null, sub:null };
+
+
+function renderSheetCatGrid(){
+  const grid = document.getElementById('sheetCatGrid');
+  grid.innerHTML = '';
+  CATEGORIES.forEach(c=>{
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn' + (sheetState.catId===c.id?' active':'');
+    btn.innerHTML = `<span class="ic">${c.icon}</span>${c.name}`;
+    btn.onclick = ()=> selectCategory(c.id);
+    grid.appendChild(btn);
+  });
+}
+function selectCategory(catId){
+  sheetState.catId = catId;
+  sheetState.sub = null;
+  const cat = CATEGORIES.find(c=>c.id===catId);
+  renderSheetCatGrid();
+  document.getElementById('sheetTitle').textContent = cat.name;
+  const subStep = document.getElementById('subStep');
+  const amountStep = document.getElementById('amountStep');
+  if(cat.subs.length>0){
+    subStep.style.display='block';
+    const chipsWrap = document.getElementById('subChips');
+    chipsWrap.innerHTML='';
+    cat.subs.forEach(s=>{
+      const chip = document.createElement('div');
+      chip.className='chip';
+      chip.textContent = s;
+      chip.onclick = ()=>{
+        sheetState.sub = s;
+        [...chipsWrap.children].forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        amountStep.style.display='block';
+        document.getElementById('amountInput').focus();
+      };
+      chipsWrap.appendChild(chip);
+    });
+  }else{
+    subStep.style.display='none';
+    amountStep.style.display='block';
+    document.getElementById('amountInput').focus();
+  }
+}
+function openAddSheet(prefCatId){
+  sheetState = { catId:null, sub:null };
+  document.getElementById('sheetTitle').textContent = 'اختر الفئة';
+  document.getElementById('subStep').style.display='none';
+  document.getElementById('amountStep').style.display='none';
+  document.getElementById('amountInput').value='';
+  document.getElementById('noteInput').value='';
+  renderSheetCatGrid();
+  document.getElementById('sheetBackdrop').classList.add('open');
+  if(prefCatId) selectCategory(prefCatId);
+}
+function closeSheet(){ document.getElementById('sheetBackdrop').classList.remove('open'); }
+document.getElementById('closeSheetBtn').onclick = closeSheet;
+document.getElementById('sheetBackdrop').addEventListener('click', e=>{
+  if(e.target.id==='sheetBackdrop') closeSheet();
+});
+document.getElementById('fabAdd').onclick = ()=> openAddSheet(null);
+
+document.getElementById('saveEntryBtn').onclick = ()=>{
+  if(!sheetState.catId) return;
+  const val = document.getElementById('amountInput').value;
+  if(val === '') return;
+  const amount = Number(val);
+  if(isNaN(amount) || amount < 0) return;
+  const noteVal = document.getElementById('noteInput').value.trim();
+  state.entries.push({
+    id: Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    date: todayStr(),
+    catId: sheetState.catId,
+    sub: sheetState.sub,
+    amount: amount,
+    note: noteVal || null
+  });
+  saveState();
+  closeSheet();
+  renderAll();
+};
+
+/* ======================= LOG ======================= */
+let openCycles = new Set();
+let openDays = new Set();
+
+function cycleLabel(cs){
+  const ce = cycleEndFor(cs);
+  const mNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return `${cs.getDate()} ${mNames[cs.getMonth()]} - ${ce.getDate()} ${mNames[ce.getMonth()]} ${ce.getFullYear()}`;
+}
+
+function renderLog(){
+  const container = document.getElementById('logContainer');
+  container.innerHTML = '';
+  const cycles = listCycles();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const currentCycleStart = cycleStartFor(today);
+
+  if(openCycles.size===0){
+    openCycles.add(fmt(currentCycleStart));
+  }
+
+  cycles.forEach(cs=>{
+    const key = fmt(cs);
+    const isOpen = openCycles.has(key);
+    const ce = cycleEndFor(cs);
+    const lastDay = ce.getTime() < today.getTime() ? ce : today;
+
+    const cycleDiv = document.createElement('div');
+    cycleDiv.className = 'cycle' + (isOpen?' open':'');
+
+    const head = document.createElement('div');
+    head.className = 'cycle-head';
+    const totalSpent = cycleSpentTotal(cs);
+    const totalSaving = cycleSavingSoFar(cs);
+    head.innerHTML = `
+      <div>
+        <div class="name">${key===fmt(currentCycleStart)?'📍 الشهر الحالي':''} ${cycleLabel(cs)}</div>
+        <div class="stats">صرف ${totalSpent} • توفير ${totalSaving}</div>
+      </div>
+      <div class="chev">⌄</div>`;
+    head.onclick = ()=>{
+      if(openCycles.has(key)) openCycles.delete(key); else openCycles.add(key);
+      renderLog();
+    };
+    cycleDiv.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'cycle-body';
+
+    // list days newest first
+    const dayList = [];
+    let d = new Date(cs);
+    while(d.getTime() <= lastDay.getTime()){ dayList.push(new Date(d)); d = addDays(d,1); }
+    dayList.reverse();
+
+    dayList.forEach(dd=>{
+      const ds = fmt(dd);
+      const spent = spentForDate(ds);
+      const dayKey = key+'_'+ds;
+      const row = document.createElement('div');
+      row.className = 'day-row' + (openDays.has(dayKey)?' expanded':'');
+      row.innerHTML = `
+        <span class="d-lbl${isWeekend(dd)?' weekend':''}"><span class="dot" style="background:${colorForSpent(spent)}"></span> ${WEEKDAY_AR[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}</span>
+        <span class="d-amt" style="color:${colorForSpent(spent)}">${spent}</span>`;
+      row.onclick = ()=>{
+        if(openDays.has(dayKey)) openDays.delete(dayKey); else openDays.add(dayKey);
+        renderLog();
+      };
+      body.appendChild(row);
+
+      const entriesDiv = document.createElement('div');
+      entriesDiv.className = 'day-entries';
+      entriesDiv.style.display = openDays.has(dayKey) ? 'block' : 'none';
+      const entries = entriesForDate(ds);
+      if(entries.length===0){
+        entriesDiv.innerHTML = '<div class="empty-note">لا توجد مصاريف</div>';
+      }else{
+        entries.forEach(e=>{
+          const cat = CATEGORIES.find(c=>c.id===e.catId);
+          const label = cat ? `${cat.icon} ${cat.name}${e.sub?' - '+e.sub:''}${e.note?' <span style="color:var(--text-faint)">('+e.note+')</span>':''}` : e.catId;
+          const line = document.createElement('div');
+          line.className = 'entry-line';
+          line.innerHTML = `<span>${label}</span><span class="mono">${e.amount}</span>`;
+          entriesDiv.appendChild(line);
+        });
+      }
+      body.appendChild(entriesDiv);
+    });
+
+    cycleDiv.appendChild(body);
+    container.appendChild(cycleDiv);
+  });
+}
+
+/* ======================= RENDER ALL ======================= */
+function renderAll(){
+  updateCountdown();
+  updateMetrics();
+  renderChart();
+  renderCatGrid();
+  renderLog();
+}
+renderAll();
+
+// refresh at midnight-ish if app stays open
+setInterval(()=>{ renderAll(); }, 5*60*1000);
+</script>
+</body>
+</html>
